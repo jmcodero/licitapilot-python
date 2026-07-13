@@ -1,0 +1,53 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "licitapilot"
+version = "0.1.0"
+description = "Cliente oficial de la API de LicitaPilot: licitaciones públicas de España (PLACSP y autonómicas), baja temeraria, radar de vencimientos y rankings de adjudicatarios."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "LicitaPilot", email = "hola@licitapilot.com" }]
+keywords = [
+    "licitaciones",
+    "contratacion-publica",
+    "public-procurement",
+    "placsp",
+    "spain",
+    "government-tenders",
+    "open-data",
+    "api-client",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
+dependencies = ["httpx>=0.24"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "respx>=0.20", "ruff>=0.4"]
+
+[project.urls]
+Homepage = "https://licitapilot.com"
+Documentation = "https://github.com/jmcodero/licitapilot-python#readme"
+Source = "https://github.com/jmcodero/licitapilot-python"
+Issues = "https://github.com/jmcodero/licitapilot-python/issues"
+
+[project.scripts]
+licitapilot = "licitapilot.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/licitapilot"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"
