@@ -12,9 +12,11 @@ Cliente oficial de Python para la API de **[LicitaPilot](https://licitapilot.com
 ```python
 from licitapilot import LicitaPilot
 
-lp = LicitaPilot()                              # sin clave
-for t in lp.tenders(cpv="45", state="open", limit=5):
-    print(f"{t.title} — {t.budget_amount} €  ({t.province})")
+lp = LicitaPilot()                       # sin clave
+radar = lp.vencimientos(sector="45")     # contratos de construcción que van a re-licitarse
+print(radar["total"], "vencimientos próximos")
+for v in radar["items"][:5]:
+    print(v["title"], "→ vence", v.get("contract_end_date"))
 ```
 
 ---
@@ -29,47 +31,45 @@ pip install licitapilot
 
 | Capa | Necesita clave | Qué te da |
 |------|:---:|-----------|
-| **Pública** | ❌ | Listado de licitaciones, baja temeraria, radar de vencimientos, rankings de adjudicatarios, ficha de empresa |
-| **Empresa** | ✅ `lp_live_…` | `/v1` completa: filtros avanzados y tus *matches* personalizados por perfil |
+| **Pública** | ❌ | Radar de vencimientos, baja temeraria, rankings de adjudicatarios, ficha de empresa y de licitación por id — los mismos datos abiertos que ya publica la web |
+| **Empresa** | ✅ `lp_live_…` | `/v1`: listado masivo de licitaciones (histórico + filtros) y tus *matches* personalizados por perfil |
 
 Consigue tu clave en **[licitapilot.com](https://licitapilot.com)** (plan Empresa).
 
 ## Uso
 
-### Licitaciones (público)
+### "El foso": vencimientos, baja temeraria y rankings (público, sin clave)
 
 ```python
 lp = LicitaPilot()
 
-# Una página
-page = lp.tenders(cpv="72", province="Madrid", state="open", limit=20)
-print(page.total, "resultados")
-
-# Paginación automática (generador)
-for t in lp.iter_tenders(cpv="45", state="open", max_items=500):
-    print(t.id, t.title, t.url)
-
-# Ficha por id
-t = lp.tender(123)
-```
-
-### "El foso": baja temeraria y vencimientos (público)
-
-```python
-lp.baja_temeraria("45")            # cuánto se baja de media en construcción
-lp.vencimientos()                  # hub global de contratos que caducan
+lp.vencimientos()                  # hub global de contratos que caducan y volverán a salir
 lp.vencimientos(sector="45")       # detalle de un sector (división CPV)
+lp.baja_temeraria("45")            # cuánto se baja de media en construcción
 lp.ranking_adjudicatarios("obras") # quién gana más en un sector
 lp.empresa("acme-construcciones")  # ficha pública de una adjudicataria
+lp.tender(123)                     # ficha pública de una licitación por id
 ```
 
-### Matches personalizados (plan Empresa)
+### Licitaciones y matches (plan Empresa, con clave)
+
+El listado masivo y tus coincidencias personalizadas viven en `/v1` y requieren clave:
 
 ```python
 lp = LicitaPilot(api_key="lp_live_…")   # o export LICITAPILOT_API_KEY=…
+
+# Listado con filtros e histórico
+page = lp.tenders(cpv="72", province="Madrid", state="open", limit=50)
+for t in lp.iter_tenders(cpv="45", state="all", max_items=1000):
+    print(t.id, t.title, t.url)
+
+# Tus matches por perfil (scoring de relevancia + IA)
 for m in lp.matches(limit=50):
     print(m.relevance_score, m.tender.title, m.status)
 ```
+
+Sin clave, `tenders()` y `matches()` lanzan `AuthRequiredError` a propósito: son la
+parte de pago y la capa gratis no compite con ellas.
 
 ## CLI
 
@@ -89,9 +89,9 @@ licitapilot tenders --cpv 72 --json   # salida JSON para pipes
 
 Recetas listas para copiar en [`examples/`](examples/):
 
-- [`export_csv.py`](examples/export_csv.py) — vuelca a CSV todas las licitaciones abiertas de un CPV.
-- [`vencimientos_telegram.py`](examples/vencimientos_telegram.py) — bot de Telegram que te avisa de contratos que van a re-licitarse.
-- [`streamlit_foso.py`](examples/streamlit_foso.py) — dashboard de baja temeraria por sector.
+- [`export_csv.py`](examples/export_csv.py) — vuelca a CSV el radar de vencimientos de un sector (sin clave).
+- [`vencimientos_telegram.py`](examples/vencimientos_telegram.py) — bot de Telegram que te avisa de contratos que van a re-licitarse (sin clave).
+- [`streamlit_foso.py`](examples/streamlit_foso.py) — dashboard de baja temeraria por sector (sin clave).
 
 ## Manejo de errores
 

@@ -3,11 +3,11 @@
     from licitapilot import LicitaPilot
 
     lp = LicitaPilot()                       # sin clave: capa pública
-    for t in lp.tenders(cpv="45", limit=5):  # licitaciones de construcción
-        print(t.title, t.budget_amount)
+    print(lp.vencimientos(sector="45"))      # radar de contratos que van a re-licitarse
 
     lp = LicitaPilot(api_key="lp_live_…")    # plan Empresa: /v1 + matches
-    print(lp.matches().total)
+    for t in lp.tenders(cpv="45", limit=5):
+        print(t.title, t.budget_amount)
 
 Docs y alta: https://licitapilot.com
 """

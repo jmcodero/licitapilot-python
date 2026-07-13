@@ -2,13 +2,14 @@
 
 Diseño en dos capas:
 
-* **Capa gratis (sin clave):** estadísticas y listados públicos que ya alimentan
-  las páginas SEO de licitapilot.com. Funciona sin registrarse.
-* **Capa Empresa (con ``api_key``):** ``/v1`` autenticada — listado completo de
-  licitaciones y tus *matches* personalizados.
+* **Capa gratis (sin clave):** los mismos datos abiertos que ya publica
+  licitapilot.com — radar de vencimientos, baja temeraria, rankings de
+  adjudicatarios y ficha pública de licitación. Funciona sin registrarse.
+* **Capa Empresa (con ``api_key``):** ``/v1`` autenticada — listado masivo de
+  licitaciones (histórico + filtros) y tus *matches* personalizados por perfil.
 
-``tenders()`` se auto-actualiza: sin clave usa el endpoint público (máx. 50/página);
-con clave usa ``/v1`` (máx. 200/página y filtros completos).
+El listado masivo (``tenders()``) y los *matches* son de plan Empresa: sin clave
+lanzan ``AuthRequiredError``. La capa gratis no compite con ellos.
 """
 from __future__ import annotations
 
@@ -88,22 +89,22 @@ class LicitaPilot:
         limit: int = 20,
         offset: int = 0,
     ) -> Page:
-        """Lista licitaciones. Sin clave usa el endpoint público; con clave, ``/v1``.
+        """Lista licitaciones (``/v1``). Requiere API key del plan Empresa.
 
         Args:
             cpv: prefijo CPV (p. ej. ``"45"`` para construcción).
             province: nombre de provincia (coincidencia parcial).
             state: ``"open"``, ``"awarded"`` o ``"all"``.
         """
+        self._require_key()
         params = {"cpv": cpv, "province": province, "state": state, "limit": limit, "offset": offset}
-        path = "/v1/tenders" if self.api_key else "/public/tenders"
-        data = self._get(path, params)
+        data = self._get("/v1/tenders", params)
         items = [Tender.from_dict(x) for x in data.get("items", [])]
         return Page(items=items, total=data.get("total", len(items)),
                     limit=data.get("limit", limit), offset=data.get("offset", offset))
 
     def iter_tenders(self, *, page_size: int = 50, max_items: Optional[int] = None, **filters) -> Iterator[Tender]:
-        """Itera sobre todas las licitaciones paginando de forma transparente."""
+        """Itera todas las licitaciones paginando de forma transparente (plan Empresa)."""
         offset, yielded = 0, 0
         while True:
             page = self.tenders(limit=page_size, offset=offset, **filters)
