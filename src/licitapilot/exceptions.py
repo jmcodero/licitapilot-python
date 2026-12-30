@@ -16,8 +16,8 @@ class APIError(LicitaPilotError):
 
 
 class AuthRequiredError(LicitaPilotError):
-    """La operación necesita una API key (plan Empresa)."""
+    """La operación necesita una API key (desde el plan Profesional)."""
 
     def __init__(self, message: str = "Esta operación requiere una API key. "
-                 "Consíguela en https://licitapilot.com (plan Empresa)."):
+                 "Consíguela en https://licitapilot.com (desde el plan Profesional)."):
         super().__init__(message)

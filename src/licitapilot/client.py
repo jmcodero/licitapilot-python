@@ -5,10 +5,10 @@ Diseño en dos capas:
 * **Capa gratis (sin clave):** los mismos datos abiertos que ya publica
   licitapilot.com — radar de vencimientos, baja temeraria, rankings de
   adjudicatarios y ficha pública de licitación. Funciona sin registrarse.
-* **Capa Empresa (con ``api_key``):** ``/v1`` autenticada — listado masivo de
+* **Capa con clave (con ``api_key``):** ``/v1`` autenticada — listado masivo de
   licitaciones (histórico + filtros) y tus *matches* personalizados por perfil.
 
-El listado masivo (``tenders()``) y los *matches* son de plan Empresa: sin clave
+El listado masivo (``tenders()``) y los *matches* necesitan el plan Profesional o superior: sin clave
 lanzan ``AuthRequiredError``. La capa gratis no compite con ellos.
 """
 from __future__ import annotations
@@ -30,7 +30,7 @@ class LicitaPilot:
     """Punto de entrada del SDK.
 
     Args:
-        api_key: clave ``lp_live_…`` del plan Empresa. Opcional: sin ella tienes
+        api_key: clave ``lp_live_…``, incluida desde el plan Profesional. Opcional: sin ella tienes
             acceso a toda la capa pública.
         base_url: raíz de la API (útil para apuntar a un entorno propio).
         timeout: timeout de red en segundos.
@@ -89,7 +89,7 @@ class LicitaPilot:
         limit: int = 20,
         offset: int = 0,
     ) -> Page:
-        """Lista licitaciones (``/v1``). Requiere API key del plan Empresa.
+        """Lista licitaciones (``/v1``). Requiere API key (desde el plan Profesional).
 
         Args:
             cpv: prefijo CPV (p. ej. ``"45"`` para construcción).
@@ -104,7 +104,7 @@ class LicitaPilot:
                     limit=data.get("limit", limit), offset=data.get("offset", offset))
 
     def iter_tenders(self, *, page_size: int = 50, max_items: Optional[int] = None, **filters) -> Iterator[Tender]:
-        """Itera todas las licitaciones paginando de forma transparente (plan Empresa)."""
+        """Itera todas las licitaciones paginando de forma transparente (desde el plan Profesional)."""
         offset, yielded = 0, 0
         while True:
             page = self.tenders(limit=page_size, offset=offset, **filters)
@@ -149,9 +149,9 @@ class LicitaPilot:
         """Ficha pública de una empresa adjudicataria por su slug."""
         return self._get(f"/public/empresa/{slug}")
 
-    # ── Empresa (requiere clave) ─────────────────────────────────────────────
+    # ── Con clave (desde Profesional) ─────────────────────────────────────────
     def matches(self, *, limit: int = 50, offset: int = 0) -> Page:
-        """Tus coincidencias personalizadas (requiere API key del plan Empresa)."""
+        """Tus coincidencias personalizadas (requiere API key, desde el plan Profesional)."""
         self._require_key()
         data = self._get("/v1/matches", {"limit": limit, "offset": offset})
         items = [Match.from_dict(x) for x in data.get("items", [])]

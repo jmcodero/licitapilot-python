@@ -32,9 +32,9 @@ pip install licitapilot
 | Capa | Necesita clave | Qué te da |
 |------|:---:|-----------|
 | **Pública** | ❌ | Radar de vencimientos, baja temeraria, rankings de adjudicatarios, ficha de empresa y de licitación por id — los mismos datos abiertos que ya publica la web |
-| **Empresa** | ✅ `lp_live_…` | `/v1`: listado masivo de licitaciones (histórico + filtros) y tus *matches* personalizados por perfil |
+| **Con clave** (desde Profesional) | ✅ `lp_live_…` | `/v1`: listado masivo de licitaciones (histórico + filtros) y tus *matches* personalizados por perfil |
 
-Consigue tu clave en **[licitapilot.com](https://licitapilot.com)** (plan Empresa).
+Consigue tu clave en **[licitapilot.com](https://licitapilot.com)** (incluida desde el plan Profesional, también en su prueba gratuita de 7 días).
 
 ## Uso
 
@@ -51,7 +51,7 @@ lp.empresa("acme-construcciones")  # ficha pública de una adjudicataria
 lp.tender(123)                     # ficha pública de una licitación por id
 ```
 
-### Licitaciones y matches (plan Empresa, con clave)
+### Licitaciones y matches (desde el plan Profesional, con clave)
 
 El listado masivo y tus coincidencias personalizadas viven en `/v1` y requieren clave:
 
@@ -101,7 +101,7 @@ from licitapilot import LicitaPilot, APIError, AuthRequiredError
 try:
     LicitaPilot().matches()          # sin clave
 except AuthRequiredError:
-    ...                              # esta operación es de plan Empresa
+    ...                              # esta operación necesita clave (desde el plan Profesional)
 except APIError as e:
     print(e.status_code, e.payload)  # la API devolvió 4xx/5xx
 ```
